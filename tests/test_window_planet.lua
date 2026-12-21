@@ -59,7 +59,7 @@ Window.Refresh()
 local scrap = assert(h.button("btnHarvesterReboot"))
 check(not scrap.tip, "tooltips are built on hover, not on every redraw")
 scrap._scripts.OnEnter(scrap)
-local shown = env.GameTooltip.lines
+local shown = env.GameTooltip._lines
 local returns = false
 for _, line in ipairs(shown or {}) do if line:find("^Disassemble All: %+") then returns = true end end
 check(returns and table.concat(shown, "|"):find("Takes every one", 1, true), "what it does and what it returns")

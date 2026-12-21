@@ -32,7 +32,7 @@ Window.Refresh()
 local make = h.button("btnMakePaperclip")
 check(make and not make:IsEnabled(), "Make is unavailable")
 make._scripts.OnEnter(make)
-local lines = env.GameTooltip.lines
+local lines = env.GameTooltip._lines
 check(lines and lines[#lines]:find("Out of Copper Bars", 1, true), "Make says it needs a whole bar")
 make._scripts.OnLeave(make)
 
@@ -81,7 +81,7 @@ if buy then
     Host.game.disabled.btnBuyWire = false
     Window.Refresh()
     buy._scripts.OnEnter(buy)
-    for _, line in ipairs(env.GameTooltip.lines or {}) do check(not line:find("Not enough", 1, true)) end
+    for _, line in ipairs(env.GameTooltip._lines or {}) do check(not line:find("Not enough", 1, true)) end
     buy._scripts.OnLeave(buy)
 end
 

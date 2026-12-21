@@ -45,7 +45,7 @@ Preserve combat's 16 ms logical tick independently of UI refresh or drawing.
 TOC: Libs/LibGlass-1.0 XML -> Compat.lua -> Sim/* (Reference.files order) -> Host.lua
 -> UI/* -> TimeIsMoney.lua. UI (docs/WINDOW.md) only reads the game and routes
 controls through Host commands; View.lua is pure and tested outside WoW.
-Compat owns client adaptation and evidence build; Host.lua (docs/HOST.md) is the
+Compat owns client adaptation; Host.lua (docs/HOST.md) is the
 only clock/RNG/command adapter: one parentless wakeup frame, logical 10 ms steps,
 capped debt, per-frame CPU budget, halt on a tick error. The entry point handles
 load/status/help, saves and developer commands. Saves (docs/SAVES.md): schema 1,
@@ -69,7 +69,8 @@ with an issues-write token; normal package/test CI remains read-only.
 
 Glass: embed LibGlass-1.0 (Spotnick2/LibGlass, MIT) at Libs/LibGlass-1.0 through
 .pkgmeta externals pinned to a tag (bumped only in a release made anyway); Libs/ is
-gitignored, deploy copies ..\LibGlass (or LIBGLASS) through its Tools/deploy.ps1.
+gitignored. Deploy copies LibGlass at that pin (Use-LibAt.ps1's cached copy; LIBGLASS
+wins when set) through its Tools/deploy.ps1; -SiblingLibs takes ..\LibGlass as it is.
 One instance: LibStub("LibGlass-1.0"):New(). Material changes go upstream as
 LibGlass PRs; never copy Glass.lua. Our own art lives in Media/, not Glass.MEDIA.
 
@@ -80,16 +81,18 @@ Read docs/MODELS.md: Director = Gazlowe display 7052; framing/fallback measured 
 
 ## Client evidence and saves
 
-Forever: Vanilla content on Mainline UI codebase. Supplied dump: 1.60.1.70959,
-Interface 16001, WOW_PROJECT_ID 18. Lua 5.1/doubles are offline targets; check the
+Forever: Vanilla content on Mainline UI codebase. Interface 16001, WOW_PROJECT_ID 18;
+the API reference is the newest dump (below). The addon records no build of its own:
+a new build with the same Interface is diffed centrally, and only an Interface bump is
+this repo's full check (/client-update). Lua 5.1/doubles are offline targets; check the
 installed client runtime/numeric configuration. API names do not prove behavior.
 
-Before adding APIs/stubs read:
-C:\Projects\WoW\References\Forever\api\forever-api-1.60.1.70959.md
+Before adding APIs/stubs read the newest dump (the highest build):
+C:\Projects\WoW\References\Forever\api\forever-api-<version>.<build>.md
 Canonical build-specific measured caveats:
 C:\Projects\WoW\References\Docs\PORTING-TBC-TO-FOREVER.md
-Item sources:
-C:\Projects\WoW\References\Forever\consumables\forever-consumables-1.60.1.70959.md
+Item sources (the newest consumables scan):
+C:\Projects\WoW\References\Forever\consumables\forever-consumables-<version>.<build>.md
 C:\Projects\WoW\References\Forever\recipes\forever-recipes-2026-11-14.md
 
 Scopes in docs/REFERENCES.md. Keep shared references external, not stale full copies.
@@ -117,12 +120,14 @@ copies: never edit them here. A kit need is an issue on the kit, worked around i
 runs against the `..\WowTestKit` working copy instead of the pin. The addon still loads into
 its own sandbox (`Stubs.New`: only the names the stub allows), on the kit's widgets, timers
 and print; `tests\test_methods.lua` checks every widget method it calls against the build.
-pwsh Tools/deploy.ps1 (accepts -AddOnsPath).
+pwsh Tools/deploy.ps1 (accepts -AddOnsPath; LibGlass at its .pkgmeta pin, or
+-SiblingLibs / -LibGlass <path>: the script's header).
 python Tools/check_package.py .release/<archive>.zip
 
 Default deploy: C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns.
 Providing tools does not authorize deployment into the installed game.
-A new addon folder needs restart. /console scriptErrors 1; /tim status.
+After a deploy, /reload loads it, a new addon folder or new textures included (porting
+guide section 5). /console scriptErrors 1; /tim status.
 
 Proportionate reachable-behavior tests. Future differential fixtures report source
 hashes/time/commands/draws and first divergence; exact discrete decisions/draw counts,
@@ -137,8 +142,9 @@ Commit/push only when asked; initial project request authorizes setup/publicatio
 
 Use wow-addon-review for requested reviews and post on the actual PR.
 Claude /codex-consult is an explicitly requested independent pass, not an automatic
-setup step; /client-update handles new build evidence. Follow global model/effort/
-escalation limits; no silent stronger model/high effort or automatic delegation.
+setup step; /client-update handles an Interface bump, and a name a new build changed.
+Follow global model/effort/escalation limits; no silent stronger model/high effort or
+automatic delegation.
 
 Keep diffs small; stop at the authorized milestone. Ask before new dependencies.
 Paperclips reuse terms: the owner handles them and directed (2026-10-04) to

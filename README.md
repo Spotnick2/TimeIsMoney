@@ -92,10 +92,11 @@ The glass is [LibGlass-1.0](https://github.com/Spotnick2/LibGlass) (MIT).
 - [Agent instructions](https://github.com/Spotnick2/TimeIsMoney/blob/main/CLAUDE.md),
   also reached through [AGENTS.md](https://github.com/Spotnick2/TimeIsMoney/blob/main/AGENTS.md).
 
-Target: Forever Interface 16001; API evidence build 1.60.1.70959; offline Lua 5.1.
-Validate with **pwsh tests/run.ps1**; deploy with **pwsh Tools/deploy.ps1**, which
-defaults to the `_forever_` AddOns folder. Restart after first installing, enable
-script errors, then run /tim status.
+Target: Forever Interface 16001, against the newest API dump in References; offline
+Lua 5.1. Validate with **pwsh tests/run.ps1**; deploy with **pwsh Tools/deploy.ps1**,
+which defaults to the `_forever_` AddOns folder and takes LibGlass at its `.pkgmeta`
+pin (`-SiblingLibs` for a local `..\LibGlass`). Then /reload (a first install too),
+enable script errors and run /tim status.
 
 GitHub issues are the work queue; changes use PRs. The owner runs reviews and merges.
 CI checks the original design bytes, the Lua tests, the Windows test and deploy

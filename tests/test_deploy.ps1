@@ -86,6 +86,33 @@ try {
         throw 'A failed LibGlass deploy left TimeIsMoney files behind.'
     }
 
+    # The pin or nothing (#121): with no -LibGlass, LIBGLASS or -SiblingLibs, the
+    # deploy takes LibGlass at its .pkgmeta pin. This fixture has none (a machine
+    # without Use-LibAt.ps1 is the same), so nothing is deployed, even with a complete ..\LibGlass beside
+    # it. -SiblingLibs deploys that sibling, local edits included.
+    $sibling = Join-Path $testRoot 'LibGlass'
+    Copy-Item -LiteralPath $libGlass -Destination $sibling -Recurse
+    $marker = '-- TimeIsMoney deploy test: the sibling checkout'
+    Add-Content -LiteralPath (Join-Path $sibling 'LibGlass.lua') -Value $marker
+    $pinAddOns = Join-Path $testRoot 'PinAddOns'
+    New-Item -ItemType Directory -Path $pinAddOns | Out-Null
+    $savedLibGlass = $env:LIBGLASS
+    Remove-Item Env:LIBGLASS -ErrorAction SilentlyContinue
+    try {
+        $rejected = $false
+        try { & $deploy -AddOnsPath $pinAddOns *> $null } catch { $rejected = $true }
+        if (!$rejected) { throw 'A deploy whose LibGlass pin could not be resolved went ahead.' }
+        if (@(Get-ChildItem -LiteralPath $pinAddOns -Force).Count -ne 0) { throw 'An unresolved pin deployed files.' }
+        $global:LASTEXITCODE = 0
+        & $deploy -AddOnsPath $pinAddOns -SiblingLibs
+        $deployedLib = Join-Path $pinAddOns 'TimeIsMoney/Libs/LibGlass-1.0/LibGlass.lua'
+        if (!(Test-Path -LiteralPath $deployedLib) -or !(Get-Content -LiteralPath $deployedLib -Raw).Contains($marker)) {
+            throw '-SiblingLibs did not deploy the sibling ..\LibGlass.'
+        }
+    } finally {
+        if ($null -ne $savedLibGlass) { $env:LIBGLASS = $savedLibGlass }
+    }
+
     # Developer probe (#9): exact folder from Probe/ and Sim/, nothing else touched.
     $probeAddOns = Join-Path $testRoot 'ProbeAddOns'
     New-Item -ItemType Directory -Path $probeAddOns | Out-Null
@@ -104,7 +131,7 @@ try {
         }
     }
     if (@(Get-ChildItem -LiteralPath $probeAddOns).Count -ne 1) { throw 'Probe deployment created other folders.' }
-    Write-Host 'deploy: exact files, nested media bytes, dev version, repeat install, source preservation and input rejection, and the probe folder passed.'
+    Write-Host 'deploy: exact files, nested media bytes, dev version, repeat install, source preservation and input rejection, the pin or nothing, -SiblingLibs, and the probe folder passed.'
 } finally {
     $resolved = (Resolve-Path -LiteralPath $testRoot).Path
     if (!$resolved.StartsWith($tempRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar,

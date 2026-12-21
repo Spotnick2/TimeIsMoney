@@ -78,26 +78,14 @@ tick(10)
 -- Logout writes the save.
 WoW.fire("PLAYER_LOGOUT")
 
--- The actor's methods: the dump documents them on the model scene actor
--- ([FrameAPIModelSceneFrameActorBase], forever-api-1.60.1.70959.md), but the
--- kit's widget walk has no actor type. WowTestKit #90: each pair allowed,
--- citing the dump, and its name checked among the build's functions. The
--- Director calls two of them through pcall (UI/Director.lua), where a missing
--- method would fail silently: both must have been reached.
-local ACTOR = "the model scene actor's, documented in the dump as [FrameAPIModelSceneFrameActorBase] (WowTestKit #90)"
-local allow = {}
-local functions = Kit.data("functions")
-for pair in pairs(WoW.methodsCalled) do
-    local wtype, method = pair:match("^([%w_]+):([%w_]+)$")
-    if wtype == "ModelSceneActor" then
-        allow[pair] = ACTOR
-        check(functions[method], "an actor method the build documents: " .. method)
-    end
-end
+-- The actor's methods are the build's ModelSceneActor methods, which
+-- Kit.checkMethods checks like any widget's. The Director calls two of them
+-- through pcall (UI/Director.lua), where a missing method would fail silently:
+-- both must have been reached.
 check(WoW.methodsCalled["ModelSceneActor:SetModelByCreatureDisplayID"], "the Director's pcalled model load was reached")
 check(WoW.methodsCalled["ModelSceneActor:GetActiveBoundingBox"], "the Director's pcalled box read was reached")
 
-local recorded = Kit.checkMethods({ allow = allow })
+local recorded = Kit.checkMethods()
 -- The floor: what the exercise records today (143 with the real library, 109 with
 -- the stand-in, whose material makes fewer calls), rounded down.
 check(recorded >= (libGlass and 140 or 105), "the exercise reached the windows (" .. recorded .. " recorded)")

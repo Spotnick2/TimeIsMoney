@@ -1,7 +1,32 @@
+<#
+    Tools/deploy.ps1: the development copy of TimeIsMoney (its TOC's inputs, LICENSE
+    and Media textures, "## Version: dev") into a Forever AddOns folder, and the
+    embedded LibGlass-1.0 through that library's own Tools/deploy.ps1.
+
+    Which LibGlass (#121): the one the package embeds, at its .pkgmeta pin. The
+    shared Use-LibAt.ps1 -Pin -KeepSet -PassThru (C:\Projects\WoW\References\Tools;
+    wow-dev-tools#79, #131) returns a clean cached copy at the pin and prints its
+    commit; it sets nothing in the caller's session. A set $env:LIBGLASS wins, so
+    Use-LibAt.ps1 -Lib LibGlass -PR <n> -Run '...deploy.ps1...' deploys that pull
+    request. If the pin can't be resolved (no network for a pin not cached yet,
+    no Use-LibAt.ps1 on this machine), nothing is deployed. Two ways around it:
+      -LibGlass <path>  that checkout (tests/test_deploy.ps1, and CI, pass one);
+      -SiblingLibs      $env:LIBGLASS, else the sibling ..\LibGlass as it is, to
+                        try local library work.
+    A library that isn't at the pin (a variable, -LibGlass, -SiblingLibs) gets a
+    warning: what you test may differ from the package.
+
+    Usage:
+        pwsh Tools/deploy.ps1
+        pwsh Tools/deploy.ps1 -SiblingLibs
+        pwsh Tools/deploy.ps1 -AddOnsPath "D:\...\_forever_\Interface\AddOns"
+#>
 param(
     [string]$AddOnsPath = 'C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns',
-    # The LibGlass-1.0 dev checkout (the packager embeds the pinned tag instead).
-    [string]$LibGlass = $(if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'LibGlass' })
+    # A LibGlass-1.0 checkout to deploy instead of the pin (the packager embeds the pin).
+    [string]$LibGlass = '',
+    # $env:LIBGLASS, else the sibling ..\LibGlass, instead of the pin.
+    [switch]$SiblingLibs
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
@@ -15,9 +40,34 @@ $libLines = @($tocLines | Where-Object { $_.Replace([char]92, [char]47).StartsWi
 foreach ($line in $libLines) {
     if ($line.Replace([char]92, [char]47) -ne 'Libs/LibGlass-1.0/LibGlass-1.0.xml') { throw "Unexpected library TOC input: $line" }
 }
-$libDeploy = Join-Path $LibGlass 'Tools/deploy.ps1'
+# The library at its .pkgmeta pin (#121), before its path is read. Use-LibAt.ps1
+# -PassThru returns the path (a set $env:LIBGLASS is kept and returned as it is)
+# and sets nothing. A pin it doesn't return stops the deploy here, never a
+# silent sibling (Codex on GlassPanel#199). Only -SiblingLibs reads the sibling.
+if ($libLines.Count -gt 0 -and !$LibGlass) {
+    if ($SiblingLibs) {
+        $LibGlass = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path (Split-Path -Parent $repoRoot) 'LibGlass' }
+    } else {
+        $useLibAt = 'C:\Projects\WoW\References\Tools\Use-LibAt.ps1'
+        Write-Host 'LibGlass at its .pkgmeta pin (-SiblingLibs for the sibling checkout):'
+        $libs = $null
+        try {
+            $global:LASTEXITCODE = 0
+            $libs = & $useLibAt -Repo $repoRoot -Pin -KeepSet -PassThru |
+                Where-Object { $_ -is [Collections.IDictionary] } | Select-Object -Last 1
+            if ($LASTEXITCODE -ne 0) { $libs = $null }
+        } catch {
+            Write-Host $_.Exception.Message
+        }
+        if (!($libs -and $libs['LIBGLASS'])) {
+            throw "LibGlass's pin could not be resolved by $useLibAt; nothing was deployed (-SiblingLibs deploys the sibling checkout, -LibGlass <path> another one)"
+        }
+        $LibGlass = $libs['LIBGLASS']
+    }
+}
+$libDeploy = if ($LibGlass) { Join-Path $LibGlass 'Tools/deploy.ps1' } else { '' }
 if ($libLines.Count -gt 0 -and !(Test-Path -LiteralPath $libDeploy -PathType Leaf)) {
-    throw "LibGlass checkout not found at $LibGlass (pass -LibGlass or set LIBGLASS)"
+    throw "LibGlass checkout not found at $LibGlass (pass -LibGlass, or -SiblingLibs with LIBGLASS set or ..\LibGlass)"
 }
 $inputs = @('LICENSE') + @($tocLines | Where-Object { $libLines -notcontains $_ })
 $mediaRoot = Join-Path $repoRoot 'Media'
@@ -62,5 +112,5 @@ foreach ($relative in $uniqueInputs) {
 }
 (Get-Content -LiteralPath $toc -Raw).Replace('## Version: @project-version@', '## Version: dev') |
     Set-Content -LiteralPath (Join-Path $destination 'TimeIsMoney.toc') -Encoding utf8 -NoNewline
-Write-Host "Deployed to $destination. New folder: restart client. Updated files: /reload."
-Write-Host 'In game: /console scriptErrors 1, then /tim status.'
+Write-Host "Deployed to $destination. In game: /console scriptErrors 1, and /tim status once loaded."
+Write-Host 'Changed files or a brand-new addon folder: /reload.'

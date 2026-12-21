@@ -17,7 +17,7 @@ check(p[1] == "CENTER" and p[2] == env.Minimap and near(p[4], 80 * math.cos(math
 -- Tooltip: the company's state and both clicks.
 local function tip()
     b._scripts.OnEnter(b)
-    local lines = env.GameTooltip.lines
+    local lines = env.GameTooltip._lines
     b._scripts.OnLeave(b)
     return table.concat(lines, "|")
 end
@@ -77,7 +77,7 @@ local env2, captured2, ns2 = Harness.Load()
 ns2.Host.loadSaved({ schema = 999 })
 local b2 = ns2.MinimapButton.button
 b2._scripts.OnEnter(b2)
-local said = table.concat(env2.GameTooltip.lines, "|")
+local said = table.concat(env2.GameTooltip._lines, "|")
 check(said:find("Saving is off", 1, true) and not said:find("/tim start", 1, true))
 
 -- Covered: portrait on the edge, clicks, tooltip state, drag and saved angle, hiding, damaged values and no simulation effect.

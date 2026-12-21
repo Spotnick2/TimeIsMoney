@@ -19,7 +19,7 @@ check(captured.tooltipCreated and captured.tooltipCreated.name == "TimeIsMoneyTo
 local function tipOf(id)
     local b = assert(h.button(id), id)
     b._scripts.OnEnter(b)
-    local lines = env.GameTooltip.lines
+    local lines = env.GameTooltip._lines
     b._scripts.OnLeave(b)
     return table.concat(lines, "|")
 end
@@ -133,12 +133,12 @@ env.SlashCmdList.TIMEISMONEY("")
 -- appended to the button's own tip).
 local make = h.button("btnMakePaperclip")
 make._scripts.OnEnter(make)
-local n1 = #env.GameTooltip.lines
+local n1 = #env.GameTooltip._lines
 for _ = 1, 5 do Window.Refresh() end
-check(#env.GameTooltip.lines == n1, "no growth while hovered: " .. #env.GameTooltip.lines .. " vs " .. n1)
+check(#env.GameTooltip._lines == n1, "no growth while hovered: " .. #env.GameTooltip._lines .. " vs " .. n1)
 make._scripts.OnLeave(make)
 make._scripts.OnEnter(make)
-check(#env.GameTooltip.lines == n1, "and none carried into the next hover")
+check(#env.GameTooltip._lines == n1, "and none carried into the next hover")
 make._scripts.OnLeave(make)
 
 -- A lit button keeps its tint through a press (Resume while paused).
@@ -196,9 +196,9 @@ check(math.abs(c1._alpha - 0.6) < 1e-9 and c1._vertex[2] == 1, "positive: as is,
 check(math.abs(c2._alpha - 0.5) < 1e-9 and c2._vertex[2] < 0.5, "negative: red, never invisible")
 check(c3._alpha == 0 and chipRow.slots[3]._shown, "not owned: an empty slot")
 chipRow.tipArea._scripts.OnEnter(chipRow.tipArea)
-check(env.GameTooltip.lines[1] == "Arcane Crystals: 2 of 10", "the tooltip counts them")
-check(env.GameTooltip.lines[2]:find("gold while positive, red while negative", 1, true)
-    and not env.GameTooltip.lines[2]:find("blue", 1, true), "it names the colours shown")
+check(env.GameTooltip._lines[1] == "Arcane Crystals: 2 of 10", "the tooltip counts them")
+check(env.GameTooltip._lines[2]:find("gold while positive, red while negative", 1, true)
+    and not env.GameTooltip._lines[2]:find("blue", 1, true), "it names the colours shown")
 chipRow.tipArea._scripts.OnLeave(chipRow.tipArea)
 
 -- The ending: every crystal at the reference's 0.5, owned or not, still shows.
