@@ -87,8 +87,8 @@ try {
     }
 
     # The pin or nothing (#121): with no -LibGlass, LIBGLASS or -SiblingLibs, the
-    # deploy takes LibGlass at its .pkgmeta pin. This fixture has none (and CI has no
-    # Use-LibAt.ps1), so nothing is deployed, even with a complete ..\LibGlass beside
+    # deploy takes LibGlass at its .pkgmeta pin. This fixture has none (a machine
+    # without Use-LibAt.ps1 is the same), so nothing is deployed, even with a complete ..\LibGlass beside
     # it. -SiblingLibs deploys that sibling, local edits included.
     $sibling = Join-Path $testRoot 'LibGlass'
     Copy-Item -LiteralPath $libGlass -Destination $sibling -Recurse
