@@ -10,8 +10,7 @@ end
 
 local function Status()
     local build, interface = TIM.API.Build()
-    Print("Client " .. build .. ", Interface " .. tostring(interface) .. ", " .. _VERSION
-        .. ". API evidence: " .. TIM.API_EVIDENCE_BUILD .. ".")
+    Print("Client " .. build .. ", Interface " .. tostring(interface) .. ", " .. _VERSION .. ".")
     local Host = TIM.Host
     local game = Host.game
     if Host.blocked then

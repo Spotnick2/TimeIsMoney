@@ -28,5 +28,5 @@ foreach ($entry in $entries) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
     Copy-Item -LiteralPath $sources[$entry] -Destination $target -Force
 }
-Write-Host "Deployed probe to $destination. New folder: restart the client."
-Write-Host 'In game: /console scriptErrors 1, then /timprobe.'
+Write-Host "Deployed probe to $destination. In game: /console scriptErrors 1, and /timprobe once loaded."
+Write-Host 'Changed files or a brand-new addon folder: /reload.'

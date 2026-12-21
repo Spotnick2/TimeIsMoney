@@ -79,5 +79,6 @@ addon; details in docs/forever-api-notes.md, *#24 acceptance in the client*.
 | Interrupted session | the owner quit with Alt-F4. The relaunched company showed an earlier state than before the quit (2 Gizmos and a 30c price against 3 Gizmos and 13c): the logout write did not happen, the company came back from the last successful write, without error or a block | pass |
 
 The documented API surface of 1.60.1.70245 is identical to the 1.60.1.70205
-evidence (Compare-Dumps.ps1, 2026-10-07); moving the evidence constant is the
-`/client-update` step.
+evidence (Compare-Dumps.ps1, 2026-10-07). The addon no longer records a build
+(#113): a later build reaches it only through a name its diff changed, and an
+Interface bump through `/client-update`.

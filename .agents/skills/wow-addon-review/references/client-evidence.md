@@ -1,7 +1,8 @@
 # Build-matched client evidence
 
-Before judging an API, identify the repository's declared evidence build and
-read the matching dump's documented function/event/widget section. Check argument
+Before judging an API, read the newest dump's (the highest build in
+C:\Projects\WoW\References\Forever\api; the repository records no build of its own)
+documented function/event/widget section. Check argument
 order/defaults/optional returns and event payloads; don't rely on memory.
 _G walks can include loaded addon symbols, so they are not proof of a native API.
 

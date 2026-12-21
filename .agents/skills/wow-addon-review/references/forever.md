@@ -1,8 +1,9 @@
 # Forever client evidence
 
 Treat API codebase and content rules as separate dimensions. This project targets
-Vanilla-content Forever on Mainline UI APIs. Owner-supplied inventory:
-C:\Projects\WoW\References\Forever\api\forever-api-1.60.1.70959.md (Interface 16001, WOW_PROJECT_ID 18).
+Vanilla-content Forever on Mainline UI APIs. Inventory: the newest dump,
+C:\Projects\WoW\References\Forever\api\forever-api-<version>.<build>.md (the highest build;
+Interface 16001, WOW_PROJECT_ID 18).
 Standalone compatibility target: Lua 5.1 and double arithmetic; confirm client runtime.
 
 Read canonical C:\Projects\WoW\References\Docs\PORTING-TBC-TO-FOREVER.md and each finding's

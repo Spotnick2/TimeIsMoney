@@ -28,8 +28,8 @@ local function New(saved, libGlass)
         TimeIsMoneyDB = saved, SlashCmdList = {}, _VERSION = _VERSION,
         tostring = tostring,
         print = print, -- the kit's: every line in WoW.chat (captured.messages)
-        -- The client the addon's evidence names (Compat.lua); the kit's API lists are
-        -- tests/kit.pin's build.
+        -- The client the tests run on: tests/kit.pin's build, whose API lists the
+        -- kit checks against.
         GetBuildInfo = function() return "1.60.1", "70959", "Nov 13 2026", 16001 end,
         -- Standard Lua the simulation and host use (test_sim.lua enforces Sim's set).
         math = math, string = string, table = table, pairs = pairs, ipairs = ipairs, type = type,
@@ -46,14 +46,12 @@ local function New(saved, libGlass)
         error("Unvalidated global: " .. tostring(key), 2)
     end })
 
-    -- Methods the kit doesn't implement, each in the build's widget methods.
-    -- WowTestKit #89: scale, GetStringWidth.
-    function Methods.SetScale(w, s) w._scale = s end
-    function Methods.GetScale(w) return w._scale or 1 end
-    -- About 6 px per character at the window's sizes (stubs cannot measure text).
-    function Methods.GetStringWidth(fs) return #tostring(fs._text or "") * 6 end
-    -- WowTestKit #89: wrapped height, 14 px per line at the set width (stubs
-    -- cannot measure text).
+    -- The stub's own methods, each in the build's widget methods.
+    -- Wrapped height, 14 px per line at the set width (stubs cannot measure
+    -- text). The stub's own numbers, kept over the kit's (the kit's #89 and its
+    -- MIGRATING.md: a test that asserted a stub's numbers keeps its method):
+    -- test_director's narrow strip sets a width under 0, which wraps here at
+    -- one character a line and doesn't wrap in the kit's.
     function Methods.GetStringHeight(fs)
         local width = fs._width
         if not width or width == 0 then width = 1000 end
@@ -63,13 +61,13 @@ local function New(saved, libGlass)
     -- Raise, recorded (the frame last raised): the kit has the method, and no
     -- stacking order to change.
     function Methods.Raise(w) captured.raised = w end
-    -- WowTestKit #89: the edges RegisterForClicks registered.
-    function Methods.RegisterForClicks(w, ...) w._clicks = { ... } end
-    -- WowTestKit #90: the model actor (ModelScene:CreateActor, ModelSceneActor's
-    -- model methods). Tests choose whether a display loads (captured.modelOK) and
-    -- the box it reports once streamed (captured.modelBox, six numbers).
-    function Methods.CreateActor(scene)
-        local actor = WoW.newWidget("ModelSceneActor", scene)
+    -- The model actor: the kit's (ModelScene:CreateActor), recorded as
+    -- captured.actor, with the stub's model methods. Tests choose whether a
+    -- display loads (captured.modelOK) and the box it reports once streamed
+    -- (captured.modelBox, six numbers).
+    local coreCreateActor = Methods.CreateActor
+    function Methods.CreateActor(scene, ...)
+        local actor = coreCreateActor(scene, ...)
         captured.actor = actor
         return actor
     end
@@ -84,17 +82,6 @@ local function New(saved, libGlass)
     function Methods.GetActiveBoundingBox(actor)
         if actor._display and captured.modelBox then return unpack(captured.modelBox) end
     end
-
-    -- The tooltip's lines, for assertions (WowTestKit #89): SetText starts them,
-    -- AddLine adds one. SetOwner keeps them, as the old stub did (the tests read a
-    -- hover's lines after it; whether the client's SetOwner clears them is unmeasured).
-    local coreSetText = Methods.SetText
-    function Methods.SetText(w, text, ...)
-        if w._type == "GameTooltip" then w.lines = { text } end
-        return coreSetText(w, text, ...)
-    end
-    function Methods.AddLine(tt, text) tt.lines = tt.lines or {} tt.lines[#tt.lines + 1] = text end
-    function Methods.SetOwner(tt, owner) tt._owner = owner end
 
     -- The widgets the tests look through, in creation order: font strings and
     -- textures (CreateFontString / CreateTexture); the plain parentless, nameless

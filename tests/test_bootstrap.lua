@@ -52,8 +52,11 @@ check(env.SLASH_TIMEISMONEY1 == "/timeismoney")
 check(env.SLASH_TIMEISMONEY2 == "/tim")
 -- A save from a newer version blocks saving: reported, never replaced.
 env.SlashCmdList.TIMEISMONEY("  StAtUs  ")
-check(captured.messages[#captured.messages - 1]:find("1.60.1.70959", 1, true))
-check(captured.messages[#captured.messages - 1]:find("16001", 1, true))
+-- The client the stub returns, its Interface and Lua, and nothing after them: no
+-- build of the addon's own (#113).
+local statusLine = "Client 1.60.1.70959, Interface 16001, Lua 5.1."
+local status = captured.messages[#captured.messages - 1]
+eq(status:sub(-#statusLine), statusLine, "/tim status names the client, its Interface and Lua")
 check(Last():find("a save from a newer version (schema 999)", 1, true))
 env.SlashCmdList.TIMEISMONEY("start")
 check(Last():find("Not starting", 1, true) and env.TimeIsMoney.Host.game == nil)
@@ -132,6 +135,21 @@ end
 local fresh, freshCapture = Load(nil)
 freshCapture:Fire("TimeIsMoney")
 check(fresh.TimeIsMoneyDB == nil, "do not invent a save schema during initialization")
+
+-- No build line (#113): on another client build, the whole login prints only the
+-- save's state, and /tim status reads the client it runs on.
+local other, otherCapture = Load(future)
+other.GetBuildInfo = function() return "1.60.1", "71139", "Dec 3 2026", 16001 end
+otherCapture:Fire("TimeIsMoney")
+WoW.fire("PLAYER_LOGIN")
+WoW.fire("PLAYER_ENTERING_WORLD", true, false)
+WoW.fire("LOADING_SCREEN_DISABLED")
+eq(#otherCapture.messages, 1, "one line at login: " .. table.concat(otherCapture.messages, " / "))
+check(otherCapture.messages[1]:find("Saving is off: a save from a newer version (schema 999)", 1, true),
+    "and it is the save's state")
+other.SlashCmdList.TIMEISMONEY("status")
+eq(otherCapture.messages[2]:sub(-#"Client 1.60.1.71139, Interface 16001, Lua 5.1."),
+    "Client 1.60.1.71139, Interface 16001, Lua 5.1.", "/tim status reads the running client")
 
 eq(Stubs.acceptKnownStrays(), 1, "the known stray help line, once per /tim help (#114)")
 

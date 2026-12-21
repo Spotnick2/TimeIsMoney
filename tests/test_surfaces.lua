@@ -56,7 +56,7 @@ local checked = 0
 for _, w in ipairs(captured.widgets) do
     if w._type == "Button" and h.visible(w) and w._disabled == true and w._scripts.OnEnter then
         w._scripts.OnEnter(w)
-        local lines = env.GameTooltip.lines or {}
+        local lines = env.GameTooltip._lines or {}
         check(#lines >= 2, "a reason for " .. tostring(w.label and w.label._text))
         w._scripts.OnLeave(w)
         checked = checked + 1

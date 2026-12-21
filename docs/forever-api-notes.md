@@ -209,7 +209,8 @@ TimeIsMoneyProbeDB. "The Barrens" is GetRealZoneText's zone for Ratchet.
 ## API evidence 1.60.1.70205 (#40)
 
 The evidence moved from 1.60.1.70170 to 1.60.1.70205, the build measured in #9 and
-#10. Shared `..\AltStable\Tools\ForeverAPIDump\Compare-Dumps.ps1`:
+#10. Shared `..\AltStable\Tools\ForeverAPIDump\Compare-Dumps.ps1` (since moved to
+`C:\Projects\WoW\References\Tools\ForeverAPIDump\Compare-Dumps.ps1`, wow-dev-tools#39):
 
 ```
 ## Documented functions - no change (6598)
@@ -231,7 +232,9 @@ claim; the 70205 measurements are the #9 and #10 sections above.
 The evidence moved from 1.60.1.70205 to 1.60.1.70338, the dump the owner
 generated in-client on 2026-10-10 (Interface 16001, WOW_PROJECT_ID 18; client
 built Oct 9 2026). The shared references moved to C:\Projects\WoW\References.
-`..\AltStable\Tools\ForeverAPIDump\Compare-Dumps.ps1` against 70205:
+`..\AltStable\Tools\ForeverAPIDump\Compare-Dumps.ps1` (since moved to
+`C:\Projects\WoW\References\Tools\ForeverAPIDump\Compare-Dumps.ps1`, wow-dev-tools#39)
+against 70205:
 
 ```
 ## Documented functions - +25 -19
@@ -287,6 +290,16 @@ The consumables scan (now 70959) and the recipe snapshot (now 2026-11-14) still 
 the asset items. The constant is evidence, not a measured claim: 70959 has no
 client check yet.
 
+## No recorded build (#113)
+
+`TIM.API_EVIDENCE_BUILD` is gone, and `/tim status` prints the running client's
+build, Interface and Lua only. Under the shared rule (root CLAUDE.md, "Forever API
+reference and new client builds", wow-dev-tools#94), a new build with the same
+Interface is diffed centrally and reaches this repo only for a name it uses that the
+diff removed or changed; an Interface bump is the full check (`/client-update`). The
+"API evidence" sections above stay as the history of the moves, and each finding
+keeps the build it was measured on.
+
 ## #18 host adapter in the client
 
 Measured 2026-10-04 on client 1.60.1.70205 (owner session, TimeIsMoney deployed with
@@ -339,8 +352,9 @@ Measured 2026-10-04 on client 1.60.1.70205 (owner session, schema 1 deployed):
 
 ## Future probes
 
-Supplied API evidence: 1.60.1.70959, Interface 16001. Shared measurements from
-AltStable and the canonical porting guide retain their own tested builds.
+API reference: the newest dump in C:\Projects\WoW\References\Forever\api, Interface
+16001. Shared measurements from AltStable and the canonical porting guide retain
+their own tested builds.
 
 Record date, actual GetBuildInfo result, runtime Lua/numeric observations,
 reproduction, expected/observed result and fallback for each client measurement.
